@@ -72,10 +72,9 @@ VkFormat get_format_for_bcn(VkFormat format) {
 		case VK_FORMAT_BC4_UNORM_BLOCK:
 		case VK_FORMAT_BC5_UNORM_BLOCK:
 		case VK_FORMAT_BC7_UNORM_BLOCK:
-			return VK_FORMAT_R8G8B8A8_UNORM;
-		case VK_FORMAT_BC4_SNORM_BLOCK:
+		case VK_FORMAT_BC4_SNORM_BLOCK:                                              
 		case VK_FORMAT_BC5_SNORM_BLOCK:
-			return VK_FORMAT_R8G8B8A8_SNORM;
+			return VK_FORMAT_R8G8B8A8_UNORM;
 		default:
 			return VK_FORMAT_R16G16B16A16_SFLOAT;
 	}

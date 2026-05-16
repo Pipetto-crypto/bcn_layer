@@ -49,6 +49,10 @@ layout(push_constant) uniform Registers
 	int offsetY;
 } registers;
 
+vec4 snorm_to_unorm(vec4 color) {
+    return (color + 1.0) * 0.5;
+}
+
 void main()
 {
     int format = registers.format;
@@ -93,6 +97,9 @@ void main()
 
     rg.z = 0;
     rg.w = 1.0;
+
+    if (is_snorm)
+    	rg = snorm_to_unorm(rg);
 
     int pixel_index = coord.y * width + coord.x;
     uOutput.data[pixel_index] = packUnorm4x8(rg);
