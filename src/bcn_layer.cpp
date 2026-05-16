@@ -388,6 +388,14 @@ BCnLayer_CreateDevice(VkPhysicalDevice physicalDevice,
     if (instance == VK_NULL_HANDLE)
     	return VK_ERROR_INITIALIZATION_FAILED;
 
+    auto device = std::make_shared<struct device>();
+    device->physical = physicalDevice;
+    device->props2 = propertiesMap[GetKey(physicalDevice)];
+    device->driverProps = driverPropertiesMap[GetKey(physicalDevice)];
+    device->features = featuresMap[GetKey(physicalDevice)];
+    device->compute_bcn_auto = bcn_compute_auto;
+    device->use_image_view = getenv("BCN_COMPUTE_IMAGE_VIEW") ? atoi(getenv("BCN_COMPUTE_IMAGE_VIEW")) : 1;
+
     VkPhysicalDeviceMemoryProperties memoryProps{};
     uint32_t idx;
     uint32_t memoryIndex;
@@ -399,6 +407,7 @@ BCnLayer_CreateDevice(VkPhysicalDevice physicalDevice,
     }
 
     memoryIndex = idx < memoryProps.memoryTypeCount ? idx : UINT32_MAX;
+    device->memoryIndex = memoryIndex;
 
     if (createInfo.pEnabledFeatures) {
     	VkPhysicalDeviceFeatures enabledFeatures = *createInfo.pEnabledFeatures;
@@ -413,6 +422,9 @@ BCnLayer_CreateDevice(VkPhysicalDevice physicalDevice,
     	Logger::log("error", "Failed to create device, res %d", result);
     	return result;
     }
+
+    device->handle = *pDevice;
+    device->alloc = pAllocator;
 
     VkLayerDispatchTable table;
     table.GetDeviceProcAddr = (PFN_vkGetDeviceProcAddr)gdpa(*pDevice, "vkGetDeviceProcAddr");
@@ -456,6 +468,7 @@ BCnLayer_CreateDevice(VkPhysicalDevice physicalDevice,
     table.DestroyPipelineLayout = (PFN_vkDestroyPipelineLayout)gdpa(*pDevice, "vkDestroyPipelineLayout");
     table.DestroyPipeline = (PFN_vkDestroyPipeline)gdpa(*pDevice, "vkDestroyPipeline");
     table.DestroyShaderModule = (PFN_vkDestroyShaderModule)gdpa(*pDevice, "vkDestroyShaderModule");
+    device->table = table;
 
     uint32_t queueCount;
     VkQueue queue;
@@ -474,19 +487,7 @@ BCnLayer_CreateDevice(VkPhysicalDevice physicalDevice,
     }
 
     table.GetDeviceQueue(*pDevice, i, 0, &queue);
-
-    auto device = std::make_shared<struct device>();
-    device->handle = *pDevice;
-    device->physical = physicalDevice;
-    device->props2 = propertiesMap[GetKey(physicalDevice)];
-    device->driverProps = driverPropertiesMap[GetKey(physicalDevice)];
-    device->features = featuresMap[GetKey(physicalDevice)];
-    device->compute_bcn_auto = bcn_compute_auto;
-    device->table = table;
-    device->memoryIndex = memoryIndex;
     device->queue = queue;
-    device->alloc = pAllocator;
-    device->use_image_view = getenv("BCN_COMPUTE_IMAGE_VIEW") ? atoi(getenv("BCN_COMPUTE_IMAGE_VIEW")) : 1;
    
     result = create_bcn_compute_pipelines(device.get());
     if (result != VK_SUCCESS) {
