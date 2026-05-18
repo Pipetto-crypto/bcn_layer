@@ -101,7 +101,12 @@ BCnLayer_CmdCopyBufferToImage(VkCommandBuffer commandBuffer,
 		VkBufferImageCopy copy_region = pRegions[i];
 
 		if (dev->use_image_view) {
-			bcn_decompress_pass(dev, commandBuffer, format, &copy_region, buf, nullptr, img, dstImageLayout);
+			result = bcn_decompress_pass(dev, commandBuffer, format, &copy_region, buf, nullptr, img, dstImageLayout);
+			if (result != VK_SUCCESS) {
+				Logger::log("error", "BCn decompression pass failed, res %d", result);
+				table.CmdCopyBufferToImage(commandBuffer, srcBuffer, dstImage, dstImageLayout, 1, &copy_region);
+				continue;
+			}
 		}
         else {
         	int w = copy_region.imageExtent.width;                                                         
@@ -109,7 +114,12 @@ BCnLayer_CmdCopyBufferToImage(VkCommandBuffer commandBuffer,
         	int size = w * h *texel_size;
         	auto staging_buf = create_staging_buffer(dev, size);
 
-        	bcn_decompress_pass(dev, commandBuffer, format, &copy_region, buf, staging_buf.get(), img, dstImageLayout);
+        	result = bcn_decompress_pass(dev, commandBuffer, format, &copy_region, buf, staging_buf.get(), img, dstImageLayout);
+        	if (result != VK_SUCCESS) {
+        		Logger::log("error", "BCn decompression pass failed, res %d", result);
+        	    table.CmdCopyBufferToImage(commandBuffer, srcBuffer, dstImage, dstImageLayout, 1, &copy_region);
+        	    continue;
+        	}
         	
 			VkBufferMemoryBarrier bufferBarrier = {
 				.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER,

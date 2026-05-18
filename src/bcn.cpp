@@ -403,6 +403,9 @@ bcn_decompress_pass(struct device *dev,
 
 		result = table.AllocateDescriptorSets(device,
 			&desc_alloc_info, &descriptorSet);
+
+		if (result != VK_SUCCESS)
+			return result;
 	}
 
 	VkWriteDescriptorSet desc_writes[2];
@@ -469,7 +472,9 @@ bcn_decompress_pass(struct device *dev,
 		};
 
 		VkImageView dstImageView;
-		table.CreateImageView(dev->handle, &viewCreateInfo, nullptr, &dstImageView);
+		result = table.CreateImageView(dev->handle, &viewCreateInfo, nullptr, &dstImageView);
+		if (result != VK_SUCCESS)
+			return result;
 
 		VkDescriptorImageInfo image_info = {
 			.sampler = VK_NULL_HANDLE,
