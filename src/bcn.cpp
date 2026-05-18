@@ -350,14 +350,14 @@ create_bcn_compute_pipelines(struct device *dev)
 }
 
 VkResult
-decompress_bcn_compute(struct device *dev,
-		       		   VkCommandBuffer commandbuffer,
-		       		   VkFormat format,
-		       		   VkBufferImageCopy *copy_region,
-		       		   struct buffer *srcBuffer,
-		       		   struct buffer *stagingBuffer,
-		       		   struct image *dstImage,
-		       		   VkImageLayout dstImageLayout)
+bcn_decompress_pass(struct device *dev,
+		       		VkCommandBuffer commandbuffer,
+		       		VkFormat format,
+		       		VkBufferImageCopy *copy_region,
+		       		struct buffer *srcBuffer,
+		       		struct buffer *stagingBuffer,
+		       		struct image *dstImage,
+		       		VkImageLayout dstImageLayout)
 {
 	VkResult result;
 	VkLayerDispatchTable table;

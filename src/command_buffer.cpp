@@ -101,7 +101,7 @@ BCnLayer_CmdCopyBufferToImage(VkCommandBuffer commandBuffer,
 		VkBufferImageCopy copy_region = pRegions[i];
 
 		if (dev->use_image_view) {
-			decompress_bcn_compute(dev, commandBuffer, format, &copy_region, buf, nullptr, img, dstImageLayout);
+			bcn_decompress_pass(dev, commandBuffer, format, &copy_region, buf, nullptr, img, dstImageLayout);
 		}
         else {
         	int w = copy_region.imageExtent.width;                                                         
@@ -109,7 +109,7 @@ BCnLayer_CmdCopyBufferToImage(VkCommandBuffer commandBuffer,
         	int size = w * h *texel_size;
         	auto staging_buf = create_staging_buffer(dev, size);
 
-        	decompress_bcn_compute(dev, commandBuffer, format, &copy_region, buf, staging_buf.get(), img, dstImageLayout);
+        	bcn_decompress_pass(dev, commandBuffer, format, &copy_region, buf, staging_buf.get(), img, dstImageLayout);
         	
 			VkBufferMemoryBarrier bufferBarrier = {
 				.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER,
