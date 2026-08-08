@@ -535,6 +535,7 @@ VK_LAYER_EXPORT PFN_vkVoidFunction VKAPI_CALL
 BCnLayer_GetDeviceProcAddr(VkDevice device, 
 						   const char *pName)
 {
+	GETPROCADDR(GetDeviceProcAddr);
 	GETPROCADDR(CreateImage);
 	GETPROCADDR(CreateImageView);
 	GETPROCADDR(DestroyDevice);
@@ -565,6 +566,7 @@ VK_LAYER_EXPORT PFN_vkVoidFunction VKAPI_CALL
 BCnLayer_GetInstanceProcAddr(VkInstance instance, 
 							 const char *pName)
 {   
+	GETPROCADDR(GetInstanceProcAddr);
 	GETPROCADDR(CreateInstance);
 	GETPROCADDR(EnumeratePhysicalDevices)
 	GETPROCADDR(GetPhysicalDeviceFeatures);
