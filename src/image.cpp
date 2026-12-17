@@ -2,6 +2,26 @@
 
 std::unordered_map<VkImage, std::unique_ptr<struct image>> imagesMap;
 
+static void patch_image_create_info(VkBaseInStructure *create_info, VkFormat *format) {
+	const VkBaseInStructure *current = (VkBaseInStructure *)create_info->pNext;
+	VkBaseInStructure *prev = nullptr;
+
+	while (current != nullptr) {
+    	switch(current->sType) {
+    		case VK_STRUCTURE_TYPE_IMAGE_FORMAT_LIST_CREATE_INFO: {
+            	VkImageFormatListCreateInfo *formatCreateInfo = (VkImageFormatListCreateInfo *)current;
+            	formatCreateInfo->viewFormatCount = 1;
+            	formatCreateInfo->pViewFormats = format;
+            	break;
+         	}
+         	default:
+            	break;
+      	}
+        prev = (VkBaseInStructure *)current;
+        current = current->pNext;
+    }
+}
+
 struct image *
 find_image(VkImage image) {
 	auto it = imagesMap.find(image);
@@ -32,6 +52,7 @@ BCnLayer_CreateImage(VkDevice device,
 	    create_info.format = get_format_for_bcn(pCreateInfo->format);
 	    create_info.usage |= VK_IMAGE_USAGE_STORAGE_BIT;
 	    create_info.flags &= ~VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT;
+	    patch_image_create_info((VkBaseInStructure *)&create_info, &create_info.format);
 	}
 
 	result = table.CreateImage(device, &create_info, pAllocator, pImage);
@@ -73,6 +94,7 @@ BCnLayer_CreateImageView(VkDevice device,
 
 	if (is_supported_bcn_format(dev, pCreateInfo->format)) {
 		create_info.format = get_format_for_bcn(pCreateInfo->format);
+		patch_image_create_info((VkBaseInStructure *)&create_info, &create_info.format);
 	}
 
 	result = table.CreateImageView(device, &create_info, pAllocator, pImageView);
