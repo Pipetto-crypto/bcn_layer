@@ -88,6 +88,8 @@ bcn_copy_buffer_to_image(VkCommandBuffer commandBuffer,
 						 uint32_t regionCount,
 						 const VkBufferImageCopy *pRegions)
 {
+	VkResult result;
+	
 	struct command_buffer *cb = get_command_buffer(commandBuffer);
 	struct image *img = find_image(dstImage);
 	struct buffer *buf = find_buffer(srcBuffer);
@@ -111,8 +113,7 @@ bcn_copy_buffer_to_image(VkCommandBuffer commandBuffer,
 			result = bcn_decompress_pass(dev, commandBuffer, format, &copy_region, buf, nullptr, img, dstImageLayout);
 			if (result != VK_SUCCESS) {
 				Logger::log("error", "BCn decompression pass failed, res %d", result);
-				table.CmdCopyBufferToImage(commandBuffer, srcBuffer, dstImage, dstImageLayout, 1, &copy_region);
-				continue;
+				return false;
 			}
 		}
         else {
@@ -124,8 +125,7 @@ bcn_copy_buffer_to_image(VkCommandBuffer commandBuffer,
         	result = bcn_decompress_pass(dev, commandBuffer, format, &copy_region, buf, staging_buf.get(), img, dstImageLayout);
         	if (result != VK_SUCCESS) {
         		Logger::log("error", "BCn decompression pass failed, res %d", result);
-        	    table.CmdCopyBufferToImage(commandBuffer, srcBuffer, dstImage, dstImageLayout, 1, &copy_region);
-        	    continue;
+        	    return false;
         	}
         	
 			VkBufferMemoryBarrier bufferBarrier = {
